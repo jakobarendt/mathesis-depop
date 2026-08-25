@@ -42,6 +42,7 @@ execute:
   echo: false
   warning: false
 
+# TODO make Figure and Table denominations bold
 format:
   html:
     lang: en

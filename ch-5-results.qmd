@@ -15,7 +15,7 @@ options(scipen = 10)
 
 # Load data and estimation results
 if (!file.exists('data/temp/model-results.RData')) {
-  stop('Please run join-pop-weather-data.R before running this QMD file.')
+  stop('Please run join-pop-weather-data.R before running this QMD file/book project.')
 } else {
   load('data/temp/model-results.RData')
 }
@@ -25,7 +25,7 @@ if (!file.exists('data/temp/model-results.RData')) {
 
 ```{r}
 #| label: tbl-results-panel-country-year-fes
-#| tbl-cap: "Decennial panel model results. Estimations for the decennial panel model with LAU-specific and country-year-specific fixed effects. The dependent variable for all four models is decade-wise population growth, measured in first-differences of log population levels. The estimation results therefore indicate the effect of decennial weather on decennial log population changes. The first model is agnostic the LAUs' rural-urban stati, but the other three interact it with the weather covariates in different variations."
+#| tbl-cap: "**Decennial panel model results.** Estimations for the decennial panel model with LAU-specific and country-year-specific fixed effects. The dependent variable for all four models is decade-wise population growth, measured in first-differences of log population amounts. The estimation results therefore indicate the effect of decennial weather on decennial population changes. Model (1) is agnostic towards the LAUs' rural-urban stati, but the other three interact it with the weather covariates in different compositions."
 
 setFixest_dict(c(
   "CNTR_LAU_CODE" = "LAU",
@@ -72,10 +72,11 @@ modelsummary(dec_panel_models$.t, stars = TRUE, fmt = 4,
 - Generally, the positive linear temperature coefficient alongside the negative squared temperature coefficients indicate the dose response function towards temperature with convex. Figure XX **\[TODO reference figure here\]** illustrates this. While for rural LAUs the signs of the coefficients stay the same, the negative squared coefficient is reduced in magnitude, hinting that rural LAUs might marginally suffer less from population decline after reaching their temperature optimum compared to their urban counterparts.
 - **TODO** draw better contextual links to 10-year population growth, and do a critical check against discussion with AI
 - **TODO** also provide interpretation for model without urban/rural interaction, precipitation coefficients, significances, and model diagnostics.
+- **TODO** effect plots for long-differences model
 
 ```{r}
 #| label: tbl-results-ld
-#| tbl-cap: "TODO Decennial panel model results. Estimations for the decennial panel model with LAU-specific and country-year-specific fixed effects. The dependent variable for all four models is decade-wise population growth, measured in first-differences of log population levels. The estimation results therefore indicate the effect of decennial weather on decennial log population changes. The first model is agnostic the LAUs' rural-urban stati, but the other three interact it with the weather covariates in different variations."
+#| tbl-cap: "**Long-differences model results.** Estimations for the long-differences model with country-specific fixed effects. The dependent variable for all four models is long-term population growth, measured in the difference of log population amounts for 1961 and 2011. The estimation results therefore indicate the effect of long-run weather changes on long-run population changes. Model (1) is agnostic towards the LAUs' rural-urban stati, but the other three interact it with the weather covariates in different compositions."
 
 setFixest_dict(c(
   "CNTR_CODE" = "Country"
@@ -113,6 +114,40 @@ modelsummary(ld_models, stars = TRUE, fmt = 4,
   # theme_tt("resize")
 ```
 
+```{r}
+#| label: fig-results-effects-temp
+#| fig-cap: "**Nonlinear response of LAU population growth to weather variables.** The curves plot the estimated weather effects from decennial panel model (4), differentiated by urban/rural status. The effects are plotted as response functions relative to a baseline response at the 2000-2010 sample averages for temperature (TODO) and precipitation (TODO). Therefore, the y-axis also denotes this normalisation and represent them as deviations from the baseline population growth at sample averages (TODO for temperature, TODO for precipitation), measured as simple difference in percentage points. When computing the responses at the different temperature levels, precipitation is held fixed also at the 2000-2010 sample average, and vice versa for the responses to precipitation."
+#| fig-scap: "Nonlinear response of LAU population growth to weather variables."
+#| lightbox: true
+
+bind_rows(
+  grid_dec_panel_model_full_temp |> 
+    mutate(variable = "Mean Temperature (°C)", value = mean.t),
+  grid_dec_panel_model_full_prec |> 
+    mutate(variable = "Mean Precipitation (mm/year)", value = mean.r)
+) |> 
+  mutate(variable = factor(variable, levels = c("Mean Temperature (°C)", "Mean Precipitation (mm/year)"))) |> 
+  ggplot(aes(x = value, y = norm_estimate, colour = RURAL_1961)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~ variable, scales = "free") +
+  scale_colour_viridis_d(labels = c("FALSE" = "Urban", "TRUE" = "Rural"),
+                         direction = -1) +
+  labs(
+    x = NULL,
+    y = "Deviation from baseline population growth (perc. points)",
+    colour = "LAU Type"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    strip.text = element_text(size = 10, face = "bold"),
+    panel.spacing = unit(1.5, "lines")
+  )
+# TODO wrap code chunk :::{#fig-...} CHUNK :::, and test whether it still works with lightbox. Check also whether I could change the facet with the two figures be directly integrated into the chunk instead of the R code. Inline code for citing the baseline figures might also require the former wrapping.
+# TODO consider #| column: body-outset or similar for making figure a bit wider
+```
+
 ## Past Impacts of Weather on Municipal Population Sizes
 
 \[tbc\]
@@ -133,5 +168,24 @@ For a more detailed account on the differences, advantages and disadvantages of 
 
 After estimating the coefficients of the response functions of population response to climate, these results can now be used for extrapolation.
 For predicting future climate impacts...
+
+Provide an overview of the fixed effects, i.e. with summary(fixef(estimated_model)), also plot them with the plot() function
+
+Consider Conley SEs for long-differences results
 -->
 ```
+
+\[TODO:\]
+
+- Model with polynomial time trends (annex)
+- Prüfen welche Beobachtungen warum rausfallen - weil sie in der ersten Periode sind? Oder weil sie log(0) haben? Auch auf **Selection Bias** prüfen.
+- (Twoway) clustered standard errors: at the municipality level to account for serial correlation (or together with country-year); Discroll-Kraay errors for spatial correlation
+- Can I really assume a homoscedastic standard error? --\> would be the underlying assumption for standard within estimator
+
+## Robustness tests
+
+- Test for spatial spillovers to ensure SUTVA holds for the LAUs: but is it really a problem if the treatment (temperature) of one unit (LAU) affects the outcome (population change) of another unit?
+
+## Future impacts of Weather on Municipal Population Sizes
+
+\[TODO\] plot here different lines (urban/rural) for 10-year municipal population growth as a function of temperature, also as a function of precipitation

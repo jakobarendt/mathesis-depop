@@ -237,10 +237,6 @@ ld_models <- list(
 
 
 
-save(dec_panel_models, dec_panel_models_year_trend_sq,
-     ld_models,
-     file = 'data/temp/model-results.RData')
-
 # Exclusion of observations during estimations: no. of NAs in data --------
 # TODO
 
@@ -269,17 +265,92 @@ rhs_unused <- panel_date_as_data_table |>
 
 
 # Curve plots: regressors -------------------------------------------------
-# TODO
 
-# model |> fixef() für Ergebnisse zu den fixed effects
-# model |> fixef() |> summary()
-# model |> fixef() |> plot()
+# Neither the predictions() method of the marginaleffects package nor fixest's
+  # own predict.fixest() method allow for ignoring FEs when making predictions.
+  # Therefore, I will compute predictions for temperature and precipitation to
+  # the reference LAU "AT10101", and then compute the predicted values as
+  # differences referenced to the predicted values for the sample averages of
+  # temperature and precipitation for the period 2001-2010. For varying and
+  # plotting temperature effects, I also keep precipitation fixed at the afore-
+  # mentioned sample averages, and vice versa for plotting precipitation effects.
 
-# coefplot() für coefficient plot
+panel_data_2011 <- panel_data_est |>
+  as_tibble() |>
+  filter(YEAR == 2011)
 
-# TODO: solve issues with implementation via marginaleffects package
-# plot_predictions(models_decennial[[16]], condition = c("mean.t", "RURAL_1961"))
+sample_stats_2011_t <- panel_data_2011 |>
+  pull(mean.t) |>
+  summary()
+sample_stats_2011_r <- panel_data_2011 |>
+  pull(mean.r) |>
+  summary()
+sample_stats_2011_d_log_POP_urb <- panel_data_2011 |>
+  filter(!RURAL_1961) |>
+  pull(d_log_POP) |>
+  summary()
+sample_stats_2011_d_log_POP_rur <- panel_data_2011 |>
+  filter(RURAL_1961) |>
+  pull(d_log_POP) |>
+  summary()
 
+grid_dec_panel_model_full_temp <- dec_panel_models$.t[[4]] |>
+  predictions(newdata = datagrid(
+    mean.t = c(sample_stats_2011_t["Mean"],
+               seq(-10, 35, 0.1)),
+    mean.r = sample_stats_2011_r["Mean"],
+    RURAL_1961 = c(TRUE, FALSE),
+    CNTR_LAU_CODE = "AT10101",
+    CNTR_CODE = "AT",
+    YEAR = 2011
+  ),
+  vcov = FALSE) |>
+  as_tibble()
+grid_dec_panel_model_full_temp <- grid_dec_panel_model_full_temp |>
+  left_join(
+    grid_dec_panel_model_full_temp |>
+      filter(mean.t == sample_stats_2011_t["Mean"]) |>
+      select(RURAL_1961, ref_estimate = estimate),
+    by = join_by(RURAL_1961)
+  ) |>
+  mutate(norm_estimate = estimate - ref_estimate) |>
+  select(mean.t, mean.r, RURAL_1961, norm_estimate, estimate, ref_estimate)
+
+grid_dec_panel_model_full_prec <- dec_panel_models$.t[[4]] |>
+  predictions(newdata = datagrid(
+    mean.t = sample_stats_2011_t["Mean"],
+    mean.r = c(sample_stats_2011_r["Mean"], seq(0, 2500, 0.5)),
+    RURAL_1961 = c(TRUE, FALSE),
+    CNTR_LAU_CODE = "AT10101",
+    CNTR_CODE = "AT",
+    YEAR = 2011
+  ),
+  vcov = FALSE) |>
+  as_tibble()
+grid_dec_panel_model_full_prec <- grid_dec_panel_model_full_prec |>
+  left_join(
+    grid_dec_panel_model_full_prec |>
+      filter(mean.r == sample_stats_2011_r["Mean"]) |>
+      select(RURAL_1961, ref_estimate = estimate),
+    by = join_by(RURAL_1961)
+  ) |>
+  mutate(norm_estimate = estimate - ref_estimate) |>
+  select(mean.t, mean.r, RURAL_1961, norm_estimate, estimate, ref_estimate)
+
+# TODO check whether any of this of further use and should be integrated into
+  # the text
+dec_panel_models$.t[[4]] |> fixef() |> summary()
+dec_panel_models$.t[[4]] |> fixef() |> plot()
+dec_panel_models$.t[[4]] |> coefplot()
+
+
+
+save(dec_panel_models, dec_panel_models_year_trend_sq,
+     ld_models,
+     sample_stats_2011_t, sample_stats_2011_r, sample_stats_2011_d_log_POP_urb,
+     sample_stats_2011_d_log_POP_rur,
+     grid_dec_panel_model_full_temp, grid_dec_panel_model_full_prec,
+     file = 'data/temp/model-results.RData')
 
 
 # Scratch notes - TODO: maps of spatial overlay ---------------------------

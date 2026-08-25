@@ -23,12 +23,17 @@ if (!file.exists('data/temp/model-results.RData')) {
 
 ```{r}
 #| label: tbl-results-panel-country-time-trend-sq
-#| tbl-cap: "TODO caption and also consider adding line that indicates the varying slopes"
+#| tbl-cap: "**Additional decennial panel model results.** Estimations for the decennial panel model with LAU-specific fixed effects and country-specific polynomial (squared) time trends. The dependent variable for all four models is decade-wise population growth, measured in first-differences of log population amounts. The estimation results therefore indicate the effect of decennial weather on decennial population changes. Model (1) is agnostic towards the LAUs' rural-urban stati, but the other three interact it with the weather covariates in different compositions."
 
 # setFixest_dict(c(
 #   "CNTR_LAU_CODE" = "LAU",
 #   "CNTR_CODE" = "Country"
 # ))
+
+trend_row <- tribble(
+  ~term,                ~m1,        ~m2,        ~m3,        ~m4,
+  "Country Trend",   "squared",  "squared",  "squared",  "squared"
+)
 
 custom_gof <- list(
   list("raw" = "nobs",                 "clean" = "Num.Obs.",       "fmt" = 0),
@@ -56,6 +61,7 @@ modelsummary(dec_panel_models_year_trend_sq$.t, stars = TRUE, fmt = 4,
                "RURAL_1961TRUE:I(mean.r^2)" = "Precipitation² × Rural"
                ),
              gof_map = custom_gof,
+             add_rows = trend_row,
              notes = "t statistics are in parentheses. Standard errors clustered by LAU."
              ) |> 
   style_tt(fontsize = 0.9) |> 
