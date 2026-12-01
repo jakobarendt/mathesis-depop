@@ -1,48 +1,51 @@
 # Data {#sec-Data}
 
-The empirical analysis of the effect of climate change on population size in rural areas relies on two main data sets: Historical climate data and historical population data.
+This empirical analysis on the effect of climate change on population size in rural areas relies on two main data sets: historical climate data and historical population data.
 The essential characteristics of these data sources are described in this chapter.
-However, both of these data sets come with peculiarities, that require further individual cleaning and preparation before joining them together and using them in the panel analysis.
-The steps undertaken for their preparation are described more extensively in [@sec-AppxPopData] and [@sec-AppxWeatData], analogously.
-The spatial join of the two data sets, that relates the historical population data with the weather data on the basis of their geographic locations, is discussed in the last one of the following sub-chapters (@Sec-SpatialJoin).
+Both of them come with peculiarities that require separate cleaning and preparation before joining them together and using them in the panel model.
+The steps undertaken for their preparation are described more extensively in @sec-AppxPopData and @sec-AppxWeatData, analogously.
+The spatial join of the two data sets, that relates the historical population data with the weather data on the basis of their geographic extents, is discussed in the last one of the following sub-chapters (@sec-SpatialJoin).
 
 ## Historical LAU Population Data Set {#sec-SubsecPopData}
 
 The historical population data for European Local Administrative Units (LAUs) is available through Eurostat.
-LAU is a statistical classification set out by Eurostat for referencing municipalities and other small administrative regions.
+LAU is a statistical classification set out by Eurostat and refers to municipalities and other small administrative regions with equivalent properties.
 It is also just below Level 3 of Eurostat's *Nomenclature of Territorial Units for Statistics* (NUTS) classification.
 The data covers LAUs of European Union (EU) member states, certain candidate and European Free Trade Association (EFTA) countries, as well as the United Kingdom, and can be downloaded from the website of the statistics authority [@eurostat-2023-lau-website].
 
 Since LAUs are (public) Local Administrative Units, their structural constitutions and geographic extents are subject to adjustments as local, national, and European policies change.
-For this investigation in particular, reforms of administrative boundaries can highly complicate the analysis of the LAUs' population figures because the statistical units lose inter- and intra-unit comparability across time periods when their spatial dimensions change.
+For this investigation in particular, such reforms of administrative boundaries can highly complicate the analysis of the LAUs' population figures because the statistical units lose inter- and intra-unit comparability across time periods when their spatial dimensions change.
 Additionally, census time points vary among countries and regions, which complicates cross-section (intra-period) comparability as this requires unified points in time.
-The collectors of the data took this into account and estimated or interpolated population figures whenever and/or wherever that was needed to construct a spatially and temporally harmonised data set.
+The collectors of the population data took this into account and estimated or interpolated population figures whenever and/or wherever that was needed to construct a spatially and temporally harmonised data set.
 
-Due to the above-mentioned persistent changes of the LAUs' administrative boundaries throughout time, their boundaries were fixed to the base year 2011 (or 2012, depending on country) to allow for comparability across time points.
-Frequency and scope of modifications to the administrative boundaries was diverse among countries.
-For this reason, the techniques chosen to fix the spatial attributes of the population figures to the same base year vary on a case-by-case basis, depending on the year/cohort and the country[^ch-4-data-1].
+Due to the mentioned persistent changes of the LAUs' administrative boundaries throughout time, their boundaries were fixed to the base year 2011 (or 2012, depending on country) to enable comparability across time points.
+Frequency and scope of changes in the administrative boundaries was diverse among countries.
+For this reason, the techniques chosen to fix them to the same base year vary on a case-by-case basis, depending on the year/cohort and the country[^ch-4-data-1].
 For example, for some countries and periods a backward approach was applied that adjusted only the figures of those LAUs subject to known boundary changes.
-For other countries and periods however, spatial overlays of year-specific boundary maps were performed to adjust all LAU figures of an entire or even multiple time periods.
+For other countries and periods however, spatial overlays of year-specific boundary maps were performed to adjust and spatially re-associate all LAU population figures of an entire or even multiple time periods.
 Special cases, for instance where two LAUs were combined to a single one, are also labeled with footnotes pointing to metadata distributed alongside the country-wise data tables.
 The report of the data collectors outlines these adjustments for harmonisation to the same base year in more detail [@gloersen-luer-2013-report-data-collect].
 
-[^ch-4-data-1]: In two cases, the data providers of the figures and spatial attributes were different even within the country: For Germany and the UK, fixing techniques were therefore also considered by region.
+[^ch-4-data-1]: In two cases, the data providers of the figures and spatial attributes were different even within the country: for Germany and the UK, harmonisation techniques for fixing to time-consistent spatial extents were therefore also distinguished by region.
 
 Besides space in form of the boundaries, the second dimension that needed harmonisation to ensure comparability is time.
 Expectedly, countries did not collect their census data at the same points in time.
 Hence, the creators of the data set aimed to collect LAU population figures for at least one year in each decade of the years 1960 to 2011, and decided to make adjustments if census collection dates were lying too far apart within a decade.
-While figures for some countries were only few days apart from or exactly on the proposed reference dates and could be used directly, others had to be estimated for the reference dates with a geometric interpolation method.
+While figures for some countries were only few days apart from or exactly on the proposed reference dates and could be used directly, others had to be proxied for the reference dates with a geometric interpolation method.
 Finally, population data for the reference dates January 1st of 1961, 1971, 1981, 1991, 2001, and 2011 were derived.
 
-In addition to the partially estimated figures to ensure their harmonisation as well as the original ones, the data is delivered with unique identifiers that can reference the figures to their geospatial attributues, more specifically vector data delivered in shapefiles.
-This way, the historical population figures can be integrated into maps and other spatial analyses.
+In addition to the partially estimated figures to ensure their harmonisation as well as the original ones, the data is delivered with unique identifiers that can reference the figures to their geospatial attributes.
+These attributes are the LAUs' boundaries, which are stored as vector data delivered in shapefiles.
+This way, the historical population figures can be used for maps and other spatial analyses.
 For the majority of the countries, these georeferences correspond to the *EuroBoundaryMap* [@eurogeographics-2025-euroboundarymap-website; @eurostat-2025-gisco-copyright-website] versions of the years 2011 or 2012.
-The population figures were harmonised to LAU boundaries of either of the two years.
-Nonetheless, some countries' LAU population figures are delivered with references to different geospatial vector data, for which the shapefiles are provided directly with the historical population data set.
-Similarly, there are also exceptions regarding the spatial level of detail: For most countries, the population figures are geographically referenced to the LAU2-level that has the highest spatial resolution in Eurostat's LAU classification.
-However, for some countries population data could only be estimated for the coarser LAU1-level.
-While @tbl-lau-levels-maps gives a rough overview of these different characteristics of the geospatial attributes that the population figures are referenced to, @sec-AppxPopData provides more context and detail, for example which georeference base year was assumed for which country and why.
+As described in the preceding paragraphs, the population figures were harmonised to LAU boundaries of either of the two years.
+Nonetheless, some countries' LAU population figures are delivered with references to different boundaries, for which the data collectors provide the shapefiles directly with the historical population data set.
+Similarly, there are also exceptions regarding the spatial level of detail: for most countries, the population figures are geographically referenced to the LAU2-level boundaries, which have the highest spatial resolution in Eurostat's LAU classification.
+However, for some countries population data could only be collated for the coarser LAU1-level.
+While @tbl-lau-levels-maps provides an overview of these different characteristics of geospatial attributes to which population figures are referenced, @sec-AppxPopData offers additional context and detail.
+For example, it specifies which georeferencing/boundary base year was assumed for each country and why.
 
+::: {#tbl-lau-levels-maps}
 | Country             | LAU-Level | Corresponding Geographic Attributes/Maps |
 |:--------------------|----------:|-----------------------------------------:|
 | Greece              |      LAU1 |           Delivered with population data |
@@ -53,17 +56,31 @@ While @tbl-lau-levels-maps gives a rough overview of these different characteris
 | Turkey              |      LAU1 |           Delivered with population data |
 | All other countries |      LAU2 |                         EuroBoundaryMaps |
 
-: Types of LAU-levels and underlying sources for geospatial attributes for all countries in the data set {#tbl-lau-levels-maps}
+Types of LAU-levels and underlying sources for geospatial attributes for all countries in the data set
+:::
 
-\[Further discuss:\]
+Along with the other data, table **TODO cross-reference table here** provides an overview with descriptive statistics for the population data actually used in the regression after it has been cleaned.
+If the panel were unbalanced, it would include **XXX** LAUs, compared to the **XXX** LAUs in the panel and **XXX** LAUs in the long-difference regressions.
+They cover land areas of **XXX** km^2^, **XXX** km^2^, and **XXX** km^2^, respectively.
+Compared to the raw population data initially available before cleaning, they cover **XXX**%, **XXX**% and **XXX**% less land area.
+With respect to the urban-rural distinction as defined in @sec-DataDefinitionRural, the percentage of LAUs defined as rural changes from **XXX**% before cleaning to **XXX**% in the panel and **XXX**% in the long-difference models across all years.
 
--   Lack of differentiation of migration from net fertility and mortality rates is on purpose (all three aspects are expected to be influenced by the climate, and the latter two population distribution drivers are also of interest as they might also differ with the different climates in the rural and urban geographies)
--   Make table with summary statistics (mean, SD, min, max) for each variable (climate change and period before panel - temperature, precipitation, moisture; n - sum of available time periods for all units if panel unbalanced; rural population share change and initial/before panel; land area)
+## Differentiating urban and rural LAUs {#sec-DataDefinitionRural}
 
-## Differentiating urban and rural areas
+In order to separate climate effects for urban and rural LAUs in my econometric modelling, I classify them as *originally urban* and *originally rural*.
+This distinction is a simplification of the methodology that Eurostat applies to determine the degree of urbanisation in the LAU data sets it has been publishing since the early 2010s [see also @eurostat-2018-manual-territorial-typologies, pp. 38f.].
+Specifically, I consider a LAU as originally rural if, in the initial panel year (1961), its population density was lower than 300 inhabitants per km^2^ or its total population was less than 5,000 inhabitants, and originally urban otherwise.
 
--   Quote here the Eurostat guidance on rural and urban typologies
--   And maybe some other definition to determine which LAUs are rural and not (UN? ILO? Commission? DG AGRI? DG EMPL, ask Paola?)
+This definition is a simplification of Eurostat's methodology in two respects: first, the statistics agency applies these thresholds not directly to any of the LAUs, but rather considers them for 1 km^2^ population grid cells falling within the area of a LAU and then determines the LAU's rural-urban overall status based on which of the cells' statuses make up the majority among all cells within the LAU.
+Second, Eurostat's categorisation is more granular for the grid cell classification step (rural, urban clusters, urban centres) as well as for the LAU classification step (cities, towns and suburbs, rural areas) following thereafter.
+However, as data availability is insufficient to replicate Eurostat's more sophisticated degree of urbanisation measure, I opt for the municipal-level thresholds defined in the paragraph before.
+
+I anchor the rural-urban distinction strictly to 1961 mainly to avoid endogeneity, and to distinguish climate effect estimations based on the pre-conditions LAUs had initially.
+While, in theory, I could anchor the distinction to any year of the panel, capturing the effect of pre-treatment conditions is especially interesting to isolate the effects felt by LAUs already urban at the outset from those that became urban within the panel's time span or stayed rural throughout.
+As motivated in the introduction (@sec-Introduction), highly urban municipalities might have had particular advantages in the competition for capital, public resources, and protective infrastructure to alleviate the climate change consequences their populations were and are going to face.
+**TODO add here figure or table that shows which or how many LAUs stayed urban, rural or changed from either one status to the other; check whether to display this development only from the first to the last or for each year in the panel.** Given that the dependent variable, changes in log population, directly derives from population levels at the beginning and the end of each period, a non-anchored rural-urban distinction would suffer from endogeneity or, at best, represent "bad control" [@angrist-pischke-2009].
+The former would manifest due to reverse causality, were the distinction made on the basis of population levels at the end of a period.
+Yet, even if the distinction were made on the basis of population levels at the beginning of a period, it would likely induce "bad control" for climate shocks overlapping multiple panel periods and, more generally, obscure the interpretation of the interaction of rural-urban status and climate treatment.
 
 ## Weather Data
 

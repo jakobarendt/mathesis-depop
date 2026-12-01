@@ -69,12 +69,12 @@ joined_data <- exact_extract(weather,
 # Introduce rural-urban differentiation based on first period -------------
 
 # LAU is rural if its 1961 population density is lower than 300 inhabitants per
-  # km2 and its 1961 total population is lower than 5,000 inhabitants.
+  # km2 or its 1961 total population is lower than 5,000 inhabitants.
   # Differentiation simplified from the definition in European Commission and
   # Eurostat (2019).
 joined_data <- joined_data |>
   mutate(POP_DENS_1961 = POP_1961_01_01 / AREA_KM2) |>
-  mutate(RURAL_1961 = if_else(POP_DENS_1961 < 300 & POP_1961_01_01 < 5000, TRUE,
+  mutate(RURAL_1961 = if_else(POP_DENS_1961 < 300 | POP_1961_01_01 < 5000, TRUE,
                               FALSE)) |>
   select(-POP_DENS_1961)
 
